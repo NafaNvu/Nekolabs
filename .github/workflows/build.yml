@@ -33,5 +33,5 @@ jobs:
           APK="NekoLabsLauncher-$VERSION.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
           if ! gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release create "v$VERSION" "$APK" --target "$GITHUB_SHA" --title "NekoLabs Launcher $VERSION" --notes "Android 8+."
+            gh release create "v$VERSION" "$APK" --target "$GITHUB_SHA" --title "NekoLabs Launcher $VERSION" --notes-file CHANGELOG.md
           fi

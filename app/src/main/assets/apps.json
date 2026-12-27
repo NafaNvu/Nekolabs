@@ -1,7 +1,7 @@
 [
-  {"name": "All Compress", "desc": "Kompres video dan foto", "package": "nafa.nekolabs.compressbkp", "repo": "NafaNvu/all-compress"},
-  {"name": "Upad", "desc": "Gamepad virtual lewat Bluetooth, Wi-Fi, USB", "package": "nafa.nekolabs.Upadwasnekopad", "repo": "NafaNvu/Upad"},
-  {"name": "Neko Craft", "desc": "Server Minecraft Bedrock di Android", "package": "nafa.nekolabs.mine", "repo": "NafaNvu/nekocraft"},
-  {"name": "NekoCore", "desc": "Sandbox aplikasi Android", "package": "nafa.nekolabs.nekocore", "repo": "NafaNvu/NekoBox"},
-  {"name": "NekoLabs Launcher", "desc": "Aplikasi ini", "package": "nafa.nekolabs.launcher", "repo": "NafaNvu/Nekolabs"}
+  {"name": "All Compress", "desc": "Kompres video dan foto", "package": "nafa.nekolabs.compressbkp", "repo": "NafaNvu/all-compress", "category": "Alat"},
+  {"name": "Upad", "desc": "Gamepad virtual lewat Bluetooth, Wi-Fi, USB", "package": "nafa.nekolabs.Upadwasnekopad", "repo": "NafaNvu/Upad", "category": "Game"},
+  {"name": "Neko Craft", "desc": "Server Minecraft Bedrock di Android", "package": "nafa.nekolabs.mine", "repo": "NafaNvu/nekocraft", "category": "Game"},
+  {"name": "NekoCore", "desc": "Sandbox aplikasi Android", "package": "nafa.nekolabs.nekocore", "repo": "NafaNvu/NekoBox", "category": "Alat"},
+  {"name": "NekoLabs Launcher", "desc": "Aplikasi ini", "package": "nafa.nekolabs.launcher", "repo": "NafaNvu/Nekolabs", "category": "Alat"}
 ]

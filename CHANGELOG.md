@@ -1,0 +1,4 @@
+- Tampilan baru ala toko aplikasi: tema gelap, ikon, halaman detail
+- Tab Aplikasi, Update, dan Terpasang
+- Pencarian dan kategori
+- Tombol copot dan bilah progres unduhan
