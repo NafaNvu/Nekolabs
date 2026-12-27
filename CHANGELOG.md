@@ -1,4 +1,2 @@
-- Ikon launcher baru dan ikon semua aplikasi
-- Tampilan daftar dan navigasi bawah baru
-- Bagian "Baru dirilis"
-- Ukuran file kecil ditampilkan dalam KB
+- Perbaiki ikon terpotong di "Baru dirilis"
+- Tambah NekoKey, ArmBox, dan NekoLabs OS

@@ -3,5 +3,8 @@
   {"name": "Upad", "desc": "Gamepad virtual lewat Bluetooth, Wi-Fi, USB", "package": "nafa.nekolabs.Upadwasnekopad", "repo": "NafaNvu/Upad", "category": "Game"},
   {"name": "Neko Craft", "desc": "Server Minecraft Bedrock di Android", "package": "nafa.nekolabs.mine", "repo": "NafaNvu/nekocraft", "category": "Game"},
   {"name": "NekoCore", "desc": "Sandbox aplikasi Android", "package": "nafa.nekolabs.nekocore", "repo": "NafaNvu/NekoBox", "category": "Alat"},
+  {"name": "NekoKey", "desc": "Keyboard Android dengan inti Rust", "package": "id.nekokey", "repo": "NafaNvu/NekoKey", "category": "Alat"},
+  {"name": "ArmBox", "desc": "Jalankan Linux ARM64 di Android", "package": "org.armbox.app", "repo": "NafaNvu/armvirt", "category": "Alat"},
+  {"name": "NekoLabs OS", "desc": "Sistem operasi untuk PC (file ISO, bukan APK)", "package": "nekolabs-os", "repo": "NafaNvu/os", "category": "PC", "type": "link"},
   {"name": "NekoLabs Launcher", "desc": "Aplikasi ini", "package": "nafa.nekolabs.launcher", "repo": "NafaNvu/Nekolabs", "category": "Alat"}
 ]

@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
         String name, desc, pkg, repo, category;
         String version, apkUrl, notes, date, status = "Mengecek rilis…";
         long size;
+        boolean link;
         int progress = -1;
     }
 
@@ -145,7 +146,7 @@ public class MainActivity extends Activity {
                 apps.clear();
                 apps.addAll(result);
                 render();
-                for (App app : result) io.execute(() -> fetchRelease(app));
+                for (App app : result) if (!app.link) io.execute(() -> fetchRelease(app));
             });
         });
     }
@@ -160,6 +161,8 @@ public class MainActivity extends Activity {
             app.desc = o.optString("desc");
             app.pkg = o.getString("package");
             app.repo = o.getString("repo");
+            app.link = "link".equals(o.optString("type"));
+            if (app.link) app.status = "Untuk PC";
             app.category = o.optString("category", "Lainnya");
             out.add(app);
         }
@@ -364,7 +367,7 @@ public class MainActivity extends Activity {
             name.setMaxLines(2);
             tile.addView(name, margins(-1, -2, 0, 6, 0, 0));
             tile.setOnClickListener(v -> openDetail(app));
-            strip.addView(tile, margins(80, -2, 0, 0, 10, 0));
+            strip.addView(tile, margins(dp(80), -2, 0, 0, 10, 0));
         }
         HorizontalScrollView pane = new HorizontalScrollView(this);
         pane.setHorizontalScrollBarEnabled(false);
@@ -437,6 +440,7 @@ public class MainActivity extends Activity {
 
     /** Tombol utama: Update, Pasang, atau Buka. Null kalau belum ada yang bisa dilakukan. */
     private TextView mainAction(App app) {
+        if (app.link) return pill("Lihat", false, () -> browse(app));
         if (hasUpdate(app)) return pill("Update", true, () -> install(app));
         if (installedVersion(app.pkg) != null) {
             return app.pkg.equals(getPackageName()) ? null : pill("Buka", false, () -> open(app.pkg));
@@ -466,7 +470,7 @@ public class MainActivity extends Activity {
         } else {
             LinearLayout actions = row();
             TextView main = mainAction(app);
-            if (main != null) addWide(actions, main);
+            if (main != null && !app.link) addWide(actions, main);
             // saat ada update, aplikasi lama tetap bisa dibuka
             if (hasUpdate(app) && !app.pkg.equals(getPackageName())) {
                 addWide(actions, pill("Buka", false, () -> open(app.pkg)));
@@ -479,6 +483,10 @@ public class MainActivity extends Activity {
         }
 
         section("Tentang", app.desc);
+        if (app.link) {
+            content.addView(pill("Buka halaman proyek", true, () -> browse(app)), margins(-1, -2, 0, 12, 0, 0));
+            return;
+        }
         if (app.notes != null && !app.notes.isEmpty()) section("Yang baru", app.notes);
         String info = "Versi terbaru: " + (app.version == null ? app.status : app.version)
                 + "\nTerpasang: " + (installed == null ? "belum" : installed)
@@ -486,9 +494,11 @@ public class MainActivity extends Activity {
                 + (app.date == null ? "" : "\nDirilis: " + app.date)
                 + "\nPaket: " + app.pkg;
         section("Informasi", info);
-        content.addView(pill("Lihat kode sumber", false, () -> startActivity(
-                        new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/" + app.repo)))),
-                margins(-1, -2, 0, 12, 0, 0));
+        content.addView(pill("Lihat kode sumber", false, () -> browse(app)), margins(-1, -2, 0, 12, 0, 0));
+    }
+
+    private void browse(App app) {
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/" + app.repo)));
     }
 
     private void addWide(LinearLayout parent, TextView button) {
