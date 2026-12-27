@@ -1,6 +1,10 @@
 package nafa.nekolabs.launcher;
 
 import android.app.Activity;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import java.util.Collections;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.text.Editable;
@@ -211,13 +215,20 @@ public class MainActivity extends Activity {
         header = column();
         header.setPadding(dp(16), dp(12), dp(16), dp(4));
         LinearLayout bar = row();
-        title = text("NekoLabs", 24, TEXT);
+        title = text("NekoLabs", 28, TEXT);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        bar.addView(pill("Muat ulang", false, () -> {
+        ImageView reload = new ImageView(this);
+        reload.setImageResource(R.drawable.ic_refresh);
+        reload.setColorFilter(TEXT);
+        reload.setContentDescription("Muat ulang");
+        reload.setBackground(round(SURFACE, 22));
+        reload.setPadding(dp(10), dp(10), dp(10), dp(10));
+        reload.setOnClickListener(v -> {
             for (App app : apps) if (app.progress >= 0) return;
             refresh();
-        }));
+        });
+        bar.addView(reload, new LinearLayout.LayoutParams(dp(44), dp(44)));
         header.addView(bar);
 
         search = new EditText(this);
@@ -303,13 +314,14 @@ public class MainActivity extends Activity {
         }
         renderChips();
         renderNav();
+        if (tab == TAB_APPS && query.isEmpty() && category.equals("Semua")) renderRecent();
         int shown = 0;
         for (App app : apps) {
             if (!category.equals("Semua") && !category.equals(app.category)) continue;
             if (!query.isEmpty() && !(app.name + " " + app.desc).toLowerCase(Locale.ROOT).contains(query)) continue;
             if (tab == TAB_UPDATES && !hasUpdate(app)) continue;
             if (tab == TAB_INSTALLED && installedVersion(app.pkg) == null) continue;
-            content.addView(appRow(app), margins(-1, -2, 0, 10, 0, 0));
+            content.addView(appRow(app));
             shown++;
         }
         if (shown == 0) {
@@ -334,46 +346,93 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Deretan ikon aplikasi yang paling baru dirilis. */
+    private void renderRecent() {
+        List<App> recent = new ArrayList<>();
+        for (App app : apps) if (app.date != null) recent.add(app);
+        if (recent.isEmpty()) return;
+        Collections.sort(recent, (a, b) -> b.date.compareTo(a.date));
+        content.addView(heading("Baru dirilis"), margins(-1, -2, 0, 8, 0, 8));
+        LinearLayout strip = row();
+        strip.setGravity(Gravity.TOP);
+        for (App app : recent) {
+            LinearLayout tile = column();
+            tile.setGravity(Gravity.CENTER_HORIZONTAL);
+            tile.addView(icon(app, 64));
+            TextView name = text(app.name, 12, TEXT);
+            name.setGravity(Gravity.CENTER);
+            name.setMaxLines(2);
+            tile.addView(name, margins(-1, -2, 0, 6, 0, 0));
+            tile.setOnClickListener(v -> openDetail(app));
+            strip.addView(tile, margins(80, -2, 0, 0, 10, 0));
+        }
+        HorizontalScrollView pane = new HorizontalScrollView(this);
+        pane.setHorizontalScrollBarEnabled(false);
+        pane.addView(strip);
+        content.addView(pane);
+        content.addView(heading("Semua aplikasi"), margins(-1, -2, 0, 20, 0, 0));
+    }
+
+    private TextView heading(String value) {
+        TextView t = text(value, 17, TEXT);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
     private void renderNav() {
         nav.removeAllViews();
         int updates = 0;
         for (App app : apps) if (hasUpdate(app)) updates++;
         String[] labels = {"Aplikasi", updates > 0 ? "Update (" + updates + ")" : "Update", "Terpasang"};
+        int[] icons = {R.drawable.nav_apps, R.drawable.nav_update, R.drawable.nav_installed};
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
-            TextView item = pill(labels[i], tab == i, () -> selectTab(index));
-            item.setGravity(Gravity.CENTER);
+            boolean on = tab == i;
+            LinearLayout item = column();
+            item.setGravity(Gravity.CENTER_HORIZONTAL);
+            item.setOnClickListener(v -> selectTab(index));
+            ImageView image = new ImageView(this);
+            image.setImageResource(icons[i]);
+            image.setColorFilter(on ? ACCENT : MUTED);
+            image.setPadding(dp(18), dp(4), dp(18), dp(4));
+            if (on) image.setBackground(round(0x33FF9F43, 16));
+            item.addView(image, new LinearLayout.LayoutParams(dp(60), dp(32)));
+            item.addView(text(labels[i], 12, on ? TEXT : MUTED), margins(-2, -2, 0, 4, 0, 0));
             nav.addView(item, new LinearLayout.LayoutParams(0, -2, 1));
         }
     }
 
     private View appRow(App app) {
-        LinearLayout card = column();
-        card.setBackground(round(SURFACE, 18));
-        card.setPadding(dp(14), dp(14), dp(14), dp(14));
-        card.setOnClickListener(v -> openDetail(app));
+        LinearLayout item = column();
+        item.setPadding(0, dp(12), 0, dp(12));
+        item.setOnClickListener(v -> openDetail(app));
 
         LinearLayout line = row();
-        line.addView(icon(app, 52));
+        line.addView(icon(app, 56));
         LinearLayout labels = column();
-        TextView name = text(app.name, 16, TEXT);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        labels.addView(name);
+        labels.addView(heading(app.name));
         TextView desc = text(app.desc, 13, MUTED);
-        desc.setMaxLines(1);
+        desc.setMaxLines(2);
         desc.setEllipsize(TextUtils.TruncateAt.END);
         labels.addView(desc);
-        String info = app.version != null ? app.version + " • " + megabytes(app.size) : app.status;
+        String info = app.version != null ? app.version + " • " + size(app.size) : app.status;
         labels.addView(text(info == null ? "" : info, 12, MUTED));
         LinearLayout.LayoutParams middle = new LinearLayout.LayoutParams(0, -2, 1);
-        middle.setMargins(dp(14), 0, dp(8), 0);
+        middle.setMargins(dp(14), 0, dp(10), 0);
         line.addView(labels, middle);
 
-        TextView action = mainAction(app);
-        if (action != null && app.progress < 0) line.addView(action);
-        card.addView(line);
-        if (app.progress >= 0) card.addView(progress(app), margins(-1, -2, 0, 8, 0, 0));
-        return card;
+        if (app.progress < 0) {
+            TextView action = mainAction(app);
+            if (action == null) {
+                // selalu tampilkan sesuatu di kanan supaya tombol tidak terlihat hilang
+                boolean installed = installedVersion(app.pkg) != null;
+                action = text(installed ? "Terpasang" : "Belum rilis", 12, MUTED);
+            }
+            line.addView(action);
+        }
+        item.addView(line);
+        if (app.progress >= 0) item.addView(progress(app), margins(-1, -2, 0, 8, 0, 0));
+        return item;
     }
 
     /** Tombol utama: Update, Pasang, atau Buka. Null kalau belum ada yang bisa dilakukan. */
@@ -423,7 +482,7 @@ public class MainActivity extends Activity {
         if (app.notes != null && !app.notes.isEmpty()) section("Yang baru", app.notes);
         String info = "Versi terbaru: " + (app.version == null ? app.status : app.version)
                 + "\nTerpasang: " + (installed == null ? "belum" : installed)
-                + (app.version == null ? "" : "\nUkuran: " + megabytes(app.size))
+                + (app.version == null ? "" : "\nUkuran: " + size(app.size))
                 + (app.date == null ? "" : "\nDirilis: " + app.date)
                 + "\nPaket: " + app.pkg;
         section("Informasi", info);
@@ -450,19 +509,29 @@ public class MainActivity extends Activity {
         content.addView(card, margins(-1, -2, 0, 12, 0, 0));
     }
 
-    /** Ikon asli kalau terpasang, selain itu huruf awal nama. */
+    /** Ikon bawaan launcher, lalu ikon aplikasi terpasang, terakhir huruf awal nama. */
     private View icon(App app, int size) {
+        Drawable picture = null;
+        try (InputStream in = getAssets().open("icons/" + app.pkg + ".png")) {
+            picture = new BitmapDrawable(getResources(), BitmapFactory.decodeStream(in));
+        } catch (IOException bundledMissing) {
+            try {
+                picture = getPackageManager().getApplicationIcon(app.pkg);
+            } catch (PackageManager.NameNotFoundException notInstalled) {
+                // pakai huruf
+            }
+        }
         View view;
-        try {
+        if (picture != null) {
             ImageView image = new ImageView(this);
-            image.setImageDrawable(getPackageManager().getApplicationIcon(app.pkg));
+            image.setImageDrawable(picture);
+            image.setBackground(round(SURFACE, size / 4));
+            image.setClipToOutline(true);
             view = image;
-        } catch (PackageManager.NameNotFoundException e) {
-            int[] colors = {0xFF5B8DEF, 0xFF34B27B, 0xFFE0699A, 0xFF9B72E8, 0xFFE08A3C};
+        } else {
             TextView letter = text(app.name.isEmpty() ? "?" : app.name.substring(0, 1), size / 2, 0xFFFFFFFF);
             letter.setGravity(Gravity.CENTER);
-            letter.setTypeface(Typeface.DEFAULT_BOLD);
-            letter.setBackground(round(colors[(app.pkg.hashCode() & 0x7fffffff) % colors.length], size / 4));
+            letter.setBackground(round(0xFF5B8DEF, size / 4));
             view = letter;
         }
         view.setLayoutParams(new LinearLayout.LayoutParams(dp(size), dp(size)));
@@ -480,8 +549,9 @@ public class MainActivity extends Activity {
         return box;
     }
 
-    private static String megabytes(long bytes) {
-        return String.format(Locale.ROOT, "%.1f MB", bytes / 1048576.0);
+    private static String size(long bytes) {
+        return bytes < 1048576 ? Math.max(1, bytes / 1024) + " KB"
+                : String.format(Locale.ROOT, "%.1f MB", bytes / 1048576.0);
     }
 
     private String installedVersion(String pkg) {
@@ -623,10 +693,10 @@ public class MainActivity extends Activity {
     }
 
     private TextView pill(String label, boolean filled, Runnable action) {
-        TextView b = text(label, 14, filled ? 0xFF1A1206 : TEXT);
+        TextView b = text(label, 13, filled ? 0xFF1A1206 : TEXT);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setBackground(round(filled ? ACCENT : 0xFF2A2E38, 24));
-        b.setPadding(dp(16), dp(10), dp(16), dp(10));
+        b.setBackground(round(filled ? ACCENT : 0xFF2A2E38, 20));
+        b.setPadding(dp(16), dp(8), dp(16), dp(8));
         b.setOnClickListener(v -> action.run());
         return b;
     }
