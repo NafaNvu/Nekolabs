@@ -2,3 +2,4 @@
 - Tab Aplikasi, Update, dan Terpasang
 - Pencarian dan kategori
 - Tombol copot dan bilah progres unduhan
+- Kunci tanda tangan sekarang tetap (versi lama perlu dicopot sekali)

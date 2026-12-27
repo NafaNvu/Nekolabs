@@ -16,6 +16,14 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: debug-keystore-v1
+      - name: Siapkan kunci tanda tangan
+        run: |
+          KS="$HOME/.android/debug.keystore"
+          mkdir -p "$HOME/.android"
+          [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NekoLabs"
+          echo "KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
+          keytool -list -v -keystore "$KS" -storepass android | grep SHA256:
       # coba ulang kalau server Maven membalas 429
       - run: |
           for i in 1 2 3; do gradle assembleDebug --no-daemon && exit 0; sleep 60; done
